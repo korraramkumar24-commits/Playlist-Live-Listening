@@ -1,0 +1,12 @@
+{
+  "name": "playlist-live-listening-platform",
+  "version": "1.0.0",
+  "description": "Collaborative Playlist & Live Listening-Party Platform (Spotify Jam-style)",
+  "scripts": {
+    "start": "npm --prefix backend start",
+    "dev": "npm --prefix backend run dev",
+    "test": "npm --prefix backend test",
+    "frontend:dev": "npm --prefix frontend run dev",
+    "frontend:build": "npm --prefix frontend run build"
+  }
+}

@@ -1,0 +1,119 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --color-canvas: #100d16;
+  --color-surface: #191421;
+  --color-surface-raised: #211b2c;
+  --color-border: rgba(255, 255, 255, 0.09);
+  --color-text: #fbf7ff;
+  --color-muted: #a49aad;
+  --color-purple: #a78bfa;
+  --color-pink: #f472b6;
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  background: var(--color-canvas);
+  color: #fafafa;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--color-canvas);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--color-pink);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: rgba(244, 114, 182, 0.25);
+  color: white;
+}
+
+.animate-equalizer {
+  transform-origin: center;
+  animation: equalizer 0.75s ease-in-out infinite alternate;
+}
+
+@keyframes equalizer {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.theme-light {
+  color-scheme: light;
+  --color-canvas: #f8f5fa;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f0eaf5;
+  --color-border: rgba(40, 24, 48, 0.13);
+  --color-text: #28212f;
+  --color-muted: #756b7d;
+  background: #f6f6f3;
+  color: #24242a;
+}
+
+.theme-light [class*='bg-ink'],
+.theme-light [class*='bg-panel'],
+.theme-light [class*='bg-[#121217]'],
+.theme-light [class*='bg-[#17171d]'],
+.theme-light [class*='bg-[#202027]'] {
+  background-color: #f6f6f3 !important;
+}
+
+.theme-light [class*='text-white'] {
+  color: #28282e !important;
+}
+
+.theme-light [class*='border-white'] {
+  border-color: rgba(40, 40, 46, 0.13) !important;
+}
+
+.theme-light [class*='bg-black'] {
+  background-color: rgba(35, 35, 40, 0.045) !important;
+}
+
+.theme-light [class*='placeholder:text-white']::placeholder {
+  color: rgba(40, 40, 46, 0.4) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

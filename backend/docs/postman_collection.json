@@ -1,0 +1,170 @@
+{
+  "info": {
+    "_postman_id": "8a82018d-c2cb-4f49-b43f-a63db75723c8",
+    "name": "Playlist Live Listening API - Core Test Checklist",
+    "description": "Core smoke-test collection. Set baseUrl, then register/login and store accessToken, roomId, itemId, and tipOrderId from responses.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "roomId", "value": "" },
+    { "key": "itemId", "value": "" },
+    { "key": "tipOrderId", "value": "" },
+    { "key": "tipId", "value": "" },
+    { "key": "paymentId", "value": "" },
+    { "key": "paymentSignature", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Health check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "2. Register",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Test User\",\"username\":\"postman_user\",\"email\":\"postman@example.test\",\"password\":\"samplePassword123\"}"
+        },
+        "url": "{{baseUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "3. Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"postman@example.test\",\"password\":\"samplePassword123\"}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "4. Current user",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/auth/me"
+      }
+    },
+    {
+      "name": "5. Create room",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Postman Test Room\",\"type\":\"music\",\"isPublic\":true,\"queueMode\":\"open\"}"
+        },
+        "url": "{{baseUrl}}/rooms"
+      }
+    },
+    {
+      "name": "6. Room state",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/rooms/{{roomId}}/state"
+      }
+    },
+    {
+      "name": "7. Add queue item",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Test Track\",\"artist\":\"Test Artist\",\"durationMs\":180000}"
+        },
+        "url": "{{baseUrl}}/rooms/{{roomId}}/queue"
+      }
+    },
+    {
+      "name": "8. Queue vote",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"value\":1}" },
+        "url": "{{baseUrl}}/rooms/{{roomId}}/queue/{{itemId}}/vote"
+      }
+    },
+    {
+      "name": "9. Send room message",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"text\":\"Hello, room!\"}" },
+        "url": "{{baseUrl}}/rooms/{{roomId}}/messages"
+      }
+    },
+    {
+      "name": "10. Create tip order (test mode)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\":100,\"currency\":\"INR\",\"message\":\"Thanks for the music!\"}"
+        },
+        "url": "{{baseUrl}}/rooms/{{roomId}}/tips/order"
+      }
+    },
+    {
+      "name": "11. Verify tip payment",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tipId\":\"{{tipId}}\",\"providerOrderId\":\"{{tipOrderId}}\",\"paymentId\":\"{{paymentId}}\",\"signature\":\"{{paymentSignature}}\"}"
+        },
+        "url": "{{baseUrl}}/tips/verify",
+        "description": "Use the actual order ID, payment ID, and checkout signature returned by the Razorpay test checkout."
+      }
+    },
+    {
+      "name": "12. Refresh token",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"refreshToken\":\"{{refreshToken}}\"}"
+        },
+        "url": "{{baseUrl}}/auth/refresh"
+      }
+    },
+    {
+      "name": "13. Logout",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/auth/logout"
+      }
+    }
+  ]
+}

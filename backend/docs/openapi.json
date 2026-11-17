@@ -1,0 +1,875 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Collaborative Playlist & Live Listening-Party API",
+    "version": "1.0.0",
+    "description": "REST API for accounts, synchronized listening rooms, queue voting, chat, payments, discovery, analytics, moderation, playlists, and AI."
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "API v1"
+    }
+  ],
+  "tags": [
+    { "name": "Health" },
+    { "name": "Authentication" },
+    { "name": "Users" },
+    { "name": "Rooms" },
+    { "name": "Queue" },
+    { "name": "Chat" },
+    { "name": "Music" },
+    { "name": "Playlists" },
+    { "name": "Discovery" },
+    { "name": "Payments" },
+    { "name": "Analytics" },
+    { "name": "Moderation" },
+    { "name": "AI" },
+    { "name": "Admin" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "ApiResponse": {
+        "type": "object",
+        "required": ["success", "message", "data"],
+        "properties": {
+          "success": { "type": "boolean" },
+          "message": { "type": "string" },
+          "data": {},
+          "meta": { "type": "object" }
+        }
+      }
+    },
+    "parameters": {
+      "RoomId": {
+        "name": "roomId",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string" }
+      }
+    },
+    "requestBodies": {
+      "Register": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["name", "email", "password", "username"],
+              "properties": {
+                "name": { "type": "string" },
+                "email": { "type": "string", "format": "email" },
+                "password": { "type": "string", "format": "password" },
+                "username": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "Login": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["email", "password"],
+              "properties": {
+                "email": { "type": "string", "format": "email" },
+                "password": { "type": "string", "format": "password" }
+              }
+            }
+          }
+        }
+      },
+      "Refresh": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["refreshToken"],
+              "properties": { "refreshToken": { "type": "string" } }
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": ["Health"],
+        "summary": "Health status",
+        "responses": { "200": { "description": "API is healthy" } }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Register an account",
+        "requestBody": { "$ref": "#/components/requestBodies/Register" },
+        "responses": {
+          "201": { "description": "Account created" },
+          "400": { "description": "Invalid input" }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Log in",
+        "requestBody": { "$ref": "#/components/requestBodies/Login" },
+        "responses": {
+          "200": { "description": "Access and refresh tokens" },
+          "401": { "description": "Invalid credentials" }
+        }
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Rotate a refresh token",
+        "requestBody": { "$ref": "#/components/requestBodies/Refresh" },
+        "responses": {
+          "200": { "description": "Rotated token pair" },
+          "401": { "description": "Invalid or reused token" }
+        }
+      }
+    },
+    "/auth/forgot-password": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Request a password reset link",
+        "responses": {
+          "200": { "description": "Reset link requested" },
+          "400": { "description": "Invalid input" }
+        }
+      }
+    },
+    "/auth/reset-password/{token}": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Set a new password using a reset token",
+        "parameters": [
+          { "name": "token", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Password updated" },
+          "400": { "description": "Invalid or expired token" }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Revoke the current refresh token",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Logged out" } }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": ["Authentication"],
+        "summary": "Get current account",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Current user" } }
+      }
+    },
+    "/users/me": {
+      "put": {
+        "tags": ["Users"],
+        "summary": "Update current profile",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Updated profile" } }
+      }
+    },
+    "/users/me/password": {
+      "put": {
+        "tags": ["Users"],
+        "summary": "Change current password",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Password changed" } }
+      }
+    },
+    "/users/{id}/public": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Get a public user profile",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Public profile" } }
+      }
+    },
+    "/rooms": {
+      "post": {
+        "tags": ["Rooms"],
+        "summary": "Create a room",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "Room created; creator is host" } }
+      }
+    },
+    "/rooms/{roomId}": {
+      "parameters": [{ "$ref": "#/components/parameters/RoomId" }],
+      "get": {
+        "tags": ["Rooms"],
+        "summary": "Get room details and participant count",
+        "responses": { "200": { "description": "Room details" } }
+      },
+      "put": {
+        "tags": ["Rooms"],
+        "summary": "Update room settings (host only)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Room updated" } }
+      },
+      "delete": {
+        "tags": ["Rooms"],
+        "summary": "Close room (host or admin)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Room closed" } }
+      }
+    },
+    "/rooms/{roomId}/join": {
+      "post": {
+        "tags": ["Rooms"],
+        "summary": "Join a room",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RoomId" }],
+        "responses": { "200": { "description": "Joined room" } }
+      }
+    },
+    "/rooms/{roomId}/leave": {
+      "post": {
+        "tags": ["Rooms"],
+        "summary": "Leave a room",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RoomId" }],
+        "responses": { "200": { "description": "Left room" } }
+      }
+    },
+    "/rooms/{roomId}/state": {
+      "get": {
+        "tags": ["Rooms"],
+        "summary": "Get authoritative playback and queue snapshot",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RoomId" }],
+        "responses": { "200": { "description": "Current room state" } }
+      }
+    },
+    "/rooms/{roomId}/playback": {
+      "post": {
+        "tags": ["Rooms"],
+        "summary": "Control playback (host or co-host)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RoomId" }],
+        "responses": { "200": { "description": "Playback state updated" } }
+      }
+    },
+    "/rooms/{roomId}/queue": {
+      "get": {
+        "tags": ["Queue"],
+        "summary": "List queue items",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RoomId" }],
+        "responses": { "200": { "description": "Ordered queue" } }
+      },
+      "post": {
+        "tags": ["Queue"],
+        "summary": "Add a track to the queue",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RoomId" }],
+        "responses": { "201": { "description": "Queue item added" } }
+      }
+    },
+    "/rooms/{roomId}/queue/{itemId}/vote": {
+      "post": {
+        "tags": ["Queue"],
+        "summary": "Vote on a queue item",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/RoomId" },
+          { "name": "itemId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Vote recorded" } }
+      },
+      "delete": {
+        "tags": ["Queue"],
+        "summary": "Remove own vote",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/RoomId" },
+          { "name": "itemId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Vote removed" } }
+      }
+    },
+    "/rooms/{roomId}/messages": {
+      "get": {
+        "tags": ["Chat"],
+        "summary": "List room messages",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RoomId" }],
+        "responses": { "200": { "description": "Cursor-paginated messages" } }
+      },
+      "post": {
+        "tags": ["Chat"],
+        "summary": "Send a room message",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RoomId" }],
+        "responses": { "201": { "description": "Message created" } }
+      }
+    },
+    "/rooms/{roomId}/messages/{messageId}": {
+      "delete": {
+        "tags": ["Chat"],
+        "summary": "Soft-delete a message (author, host, or admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/RoomId" },
+          { "name": "messageId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Message deleted" } }
+      }
+    },
+    "/rooms/{roomId}/messages/{messageId}/react": {
+      "post": {
+        "tags": ["Chat"],
+        "summary": "Toggle a message reaction",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/RoomId" },
+          { "name": "messageId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Reaction updated" } }
+      }
+    },
+    "/rooms/{roomId}/messages/{messageId}/pin": {
+      "put": {
+        "tags": ["Chat"],
+        "summary": "Pin a message (host or co-host)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/RoomId" },
+          { "name": "messageId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Message pin updated" } }
+      }
+    },
+    "/rooms/{roomId}/queue/{itemId}": {
+      "delete": {
+        "tags": ["Queue"],
+        "summary": "Remove an item from the queue",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/RoomId" },
+          { "name": "itemId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Queue item removed" } }
+      }
+    },
+    "/rooms/{roomId}/queue/reorder": {
+      "put": {
+        "tags": ["Queue"],
+        "summary": "Reorder, pin, or skip a queue item (host or co-host)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RoomId" }],
+        "responses": { "200": { "description": "Queue order updated" } }
+      }
+    },
+    "/rooms/{roomId}/queue/import-playlist": {
+      "post": {
+        "tags": ["Queue"],
+        "summary": "Import a playlist into the room queue",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RoomId" }],
+        "responses": { "200": { "description": "Playlist tracks queued" } }
+      }
+    },
+    "/rooms/{roomId}/save-as-playlist": {
+      "post": {
+        "tags": ["Playlists"],
+        "summary": "Save room play history as a playlist",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RoomId" }],
+        "responses": { "201": { "description": "Playlist created from history" } }
+      }
+    },
+    "/rooms/{roomId}/moderation/mute": {
+      "post": {
+        "tags": ["Moderation"],
+        "summary": "Mute or unmute a room participant",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RoomId" }],
+        "responses": { "200": { "description": "Mute status updated" } }
+      }
+    },
+    "/rooms/{roomId}/moderation/ban": {
+      "post": {
+        "tags": ["Moderation"],
+        "summary": "Ban or unban a room participant",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RoomId" }],
+        "responses": { "200": { "description": "Ban status updated" } }
+      }
+    },
+    "/rooms/{roomId}/reports": {
+      "get": {
+        "tags": ["Moderation"],
+        "summary": "List room reports (host only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RoomId" }],
+        "responses": { "200": { "description": "Paginated reports" } }
+      },
+      "post": {
+        "tags": ["Moderation"],
+        "summary": "Report a user, message, or room",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RoomId" }],
+        "responses": { "201": { "description": "Report created" } }
+      }
+    },
+    "/rooms/{roomId}/reports/{reportId}": {
+      "patch": {
+        "tags": ["Moderation"],
+        "summary": "Resolve a room report",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/RoomId" },
+          { "name": "reportId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Report resolved" } }
+      }
+    },
+    "/music/search": {
+      "get": {
+        "tags": ["Music"],
+        "summary": "Search music providers",
+        "parameters": [
+          { "name": "q", "in": "query", "required": true, "schema": { "type": "string" } },
+          { "name": "provider", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Normalized track results" } }
+      }
+    },
+    "/music/tracks/{provider}/{externalId}": {
+      "get": {
+        "tags": ["Music"],
+        "summary": "Get cached or provider track metadata",
+        "parameters": [
+          { "name": "provider", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "externalId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Normalized track metadata" } }
+      }
+    },
+    "/music/connect/{provider}": {
+      "get": {
+        "tags": ["Music"],
+        "summary": "Start provider OAuth connection",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "provider", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Provider authorization URL" } },
+        "description": "DELETE on this path disconnects the provider."
+      },
+      "delete": {
+        "tags": ["Music"],
+        "summary": "Disconnect a music provider",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "provider", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Provider disconnected" } }
+      }
+    },
+    "/music/callback/{provider}": {
+      "get": {
+        "tags": ["Music"],
+        "summary": "Complete provider OAuth callback",
+        "parameters": [
+          { "name": "provider", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Provider connection stored" } }
+      }
+    },
+    "/playlists": {
+      "get": {
+        "tags": ["Playlists"],
+        "summary": "List current user's playlists",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Paginated playlists" } }
+      },
+      "post": {
+        "tags": ["Playlists"],
+        "summary": "Create a playlist",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "Playlist created" } }
+      }
+    },
+    "/playlists/{id}": {
+      "get": {
+        "tags": ["Playlists"],
+        "summary": "Get a public or accessible playlist",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Playlist details" } }
+      },
+      "put": {
+        "tags": ["Playlists"],
+        "summary": "Update playlist metadata (owner)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Playlist updated" } }
+      },
+      "delete": {
+        "tags": ["Playlists"],
+        "summary": "Delete playlist (owner)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Playlist deleted" } }
+      }
+    },
+    "/playlists/{id}/save": {
+      "post": {
+        "tags": ["Playlists"],
+        "summary": "Save a public playlist to current user's library",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Playlist saved" } }
+      }
+    },
+    "/playlists/{id}/tracks": {
+      "patch": {
+        "tags": ["Playlists"],
+        "summary": "Add, remove, or reorder playlist tracks",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Playlist tracks updated" } }
+      }
+    },
+    "/discover/rooms": {
+      "get": {
+        "tags": ["Discovery"],
+        "summary": "Discover live public rooms",
+        "responses": { "200": { "description": "Filtered and paginated rooms" } }
+      }
+    },
+    "/discover/trending": {
+      "get": {
+        "tags": ["Discovery"],
+        "summary": "List trending rooms",
+        "responses": { "200": { "description": "Cached trending room results" } }
+      }
+    },
+    "/discover/search": {
+      "get": {
+        "tags": ["Discovery"],
+        "summary": "Search public rooms",
+        "responses": { "200": { "description": "Search results" } }
+      }
+    },
+    "/discover/genres": {
+      "get": {
+        "tags": ["Discovery"],
+        "summary": "List room genres with live counts",
+        "responses": { "200": { "description": "Genre counts" } }
+      }
+    },
+    "/discover/join-by-code": {
+      "post": {
+        "tags": ["Discovery"],
+        "summary": "Join a room using its invite code",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Joined room" } }
+      }
+    },
+    "/discover/recommended": {
+      "get": {
+        "tags": ["Discovery"],
+        "summary": "Recommend rooms based on listening history",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Recommended rooms" } }
+      }
+    },
+    "/rooms/{roomId}/tips/order": {
+      "post": {
+        "tags": ["Payments"],
+        "summary": "Create a test-mode tip order",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RoomId" }],
+        "responses": { "201": { "description": "Pending tip and provider order" } }
+      }
+    },
+    "/tips/verify": {
+      "post": {
+        "tags": ["Payments"],
+        "summary": "Verify a signed tip payment",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Verified payment" },
+          "400": { "description": "Invalid signature" }
+        }
+      }
+    },
+    "/webhooks/payments": {
+      "post": {
+        "tags": ["Payments"],
+        "summary": "Process a payment-provider webhook",
+        "responses": {
+          "200": { "description": "Webhook accepted" },
+          "400": { "description": "Invalid signature" }
+        }
+      }
+    },
+    "/tips/history": {
+      "get": {
+        "tags": ["Payments"],
+        "summary": "List sent and received tips",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Paginated tip history" } }
+      }
+    },
+    "/creators/earnings": {
+      "get": {
+        "tags": ["Payments"],
+        "summary": "Get creator earnings summary",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Earnings totals and breakdown" } }
+      }
+    },
+    "/creators/payouts": {
+      "get": {
+        "tags": ["Payments"],
+        "summary": "List payout requests",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Paginated payout history" } }
+      },
+      "post": {
+        "tags": ["Payments"],
+        "summary": "Request a creator payout",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "Payout request created" } }
+      }
+    },
+    "/analytics/me": {
+      "get": {
+        "tags": ["Analytics"],
+        "summary": "Get personal listening analytics",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Listening summaries" } }
+      }
+    },
+    "/analytics/sessions/heartbeat": {
+      "post": {
+        "tags": ["Analytics"],
+        "summary": "Start or extend a listen session",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Listen session recorded" } }
+      }
+    },
+    "/analytics/rooms/{roomId}": {
+      "get": {
+        "tags": ["Analytics"],
+        "summary": "Get room analytics (host only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RoomId" }],
+        "responses": { "200": { "description": "Room analytics" } }
+      }
+    },
+    "/analytics/top-rooms": {
+      "get": {
+        "tags": ["Analytics"],
+        "summary": "Get top rooms by listening time",
+        "responses": { "200": { "description": "Room leaderboard" } }
+      }
+    },
+    "/analytics/top-tracks": {
+      "get": {
+        "tags": ["Analytics"],
+        "summary": "Get most played or upvoted tracks",
+        "responses": { "200": { "description": "Track leaderboard" } }
+      }
+    },
+    "/rooms/{roomId}/moderation/kick": {
+      "post": {
+        "tags": ["Moderation"],
+        "summary": "Kick a room participant",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RoomId" }],
+        "responses": { "200": { "description": "Participant removed" } }
+      }
+    },
+    "/ai/chat": {
+      "post": {
+        "tags": ["AI"],
+        "summary": "Chat with the music assistant",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Assistant reply" } }
+      }
+    },
+    "/ai/chat/stream": {
+      "post": {
+        "tags": ["AI"],
+        "summary": "Stream assistant response using server-sent events",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "SSE response stream" } }
+      }
+    },
+    "/ai/recommend-tracks": {
+      "post": {
+        "tags": ["AI"],
+        "summary": "Recommend tracks for a room",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Structured recommendations matched to music providers" }
+        }
+      }
+    },
+    "/ai/generate-playlist": {
+      "post": {
+        "tags": ["AI"],
+        "summary": "Generate a playlist from a natural-language prompt",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Generated track suggestions" } }
+      }
+    },
+    "/ai/rooms/{roomId}/summary": {
+      "post": {
+        "tags": ["AI"],
+        "summary": "Summarize room chat and highlights",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RoomId" }],
+        "responses": { "200": { "description": "Room summary" } }
+      }
+    },
+    "/ai/moderate": {
+      "post": {
+        "tags": ["AI"],
+        "summary": "Classify a message for moderation",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Moderation classification" } }
+      }
+    },
+    "/ai/rooms/{roomId}/describe": {
+      "post": {
+        "tags": ["AI"],
+        "summary": "Generate room title, description, and tags",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/RoomId" }],
+        "responses": { "200": { "description": "Suggested room metadata" } }
+      }
+    },
+    "/admin/stats": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Platform overview (admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Platform metrics" },
+          "403": { "description": "Admin role required" }
+        }
+      }
+    },
+    "/admin/users": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Search and list users (admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Paginated user list" } }
+      }
+    },
+    "/admin/users/{id}": {
+      "patch": {
+        "tags": ["Admin"],
+        "summary": "Update account role or status (admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Account updated and audited" } }
+      }
+    },
+    "/admin/rooms": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "List all rooms (admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Paginated room list" } }
+      }
+    },
+    "/admin/rooms/{id}": {
+      "delete": {
+        "tags": ["Admin"],
+        "summary": "Force-close a room (admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Room closed and audited" } }
+      }
+    },
+    "/admin/reports": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "List platform reports (admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Paginated reports" } }
+      }
+    },
+    "/admin/reports/{id}": {
+      "patch": {
+        "tags": ["Admin"],
+        "summary": "Resolve a platform report (admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Report resolved and audited" } }
+      }
+    },
+    "/admin/payouts": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "List creator payouts (admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Paginated payout list" } }
+      }
+    },
+    "/admin/payouts/{id}": {
+      "patch": {
+        "tags": ["Admin"],
+        "summary": "Approve or reject a payout (admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Payout decision audited" } }
+      }
+    },
+    "/admin/audit-logs": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "List audit logs (admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Paginated audit log entries" } }
+      }
+    }
+  }
+}
