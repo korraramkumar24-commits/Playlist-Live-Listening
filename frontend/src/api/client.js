@@ -2,8 +2,8 @@ import axios from 'axios';
 import { getAuthState, useAuthStore } from '../store/authStore';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1',
-  headers: { 'Content-Type': 'application/json' },
+  baseURL:"https://playlist-live-listening-back.onrender.com"
+,  headers: { 'Content-Type': 'application/json' },
   timeout: 20000,
 });
 
